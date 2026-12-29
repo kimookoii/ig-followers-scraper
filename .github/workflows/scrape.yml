@@ -78,7 +78,8 @@ jobs:
           until [ $n -ge 4 ]
           do
             echo "curl attempt $((n+1))..."
-            if curl -sS --fail "$URL" -o "$OUT"; then
+            # only accept real data, so an error is never published
+            if curl -sS --fail "$URL" -o "$OUT" && jq -e '(.followers | type) == "number"' "$OUT" >/dev/null; then
               echo "Fetched data to $OUT"
               exit 0
             fi
